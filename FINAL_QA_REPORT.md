@@ -4,6 +4,20 @@
 
 The test suite, release build, Visual Studio MSBuild build, container configuration, database connectivity, and customer-facing responsive routes were checked. No database reset or deployment was performed. Visual Studio 2026 opened a local-project trust warning; that warning was not bypassed.
 
+The verified app URL is `http://localhost:5080`.
+
+## Reproducible verification commands
+
+Run from the solution directory:
+
+```powershell
+dotnet restore .\ShopEase.sln
+dotnet build .\ShopEase.sln --no-restore -c Release
+dotnet test .\ShopEase.sln --no-build -c Release
+```
+
+The test command completed with 9 passed, 0 failed, and 0 skipped.
+
 ## Final status checklist
 
 | Remaining requirement | Status | Evidence |
@@ -61,6 +75,7 @@ No update, reset, or deletion of database contents was performed during this QA 
 ## Git and publishing
 
 - Initialized a local Git repository and committed the reviewed project state.
+- Commit: `1960e4e` (`Complete ShopEase final QA and secure setup`).
 - No Git remote was configured.
 - No push or external publication was attempted.
 - `.gitignore` excludes local environment files, build output, test output, and uploaded product images.
