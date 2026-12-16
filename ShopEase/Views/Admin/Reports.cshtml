@@ -1,0 +1,61 @@
+@model ReportsVm
+@{
+    Layout = "_AdminLayout"; ViewData["Title"] = "Reports";
+    var max = Model.Last30Days.Max(d => d.Revenue);
+    if (max == 0) max = 1;
+    var maxCat = Model.ByCategory.Any() ? Model.ByCategory.Max(c => c.Revenue) : 1;
+    if (maxCat == 0) maxCat = 1;
+}
+<h1 class="h3 mb-4">Sales reports</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6"><div class="stat"><span>Revenue (last 30 days)</span><strong>@Model.Revenue30.Pkr()</strong></div></div>
+    <div class="col-md-6"><div class="stat"><span>Orders (last 30 days)</span><strong>@Model.Orders30</strong></div></div>
+</div>
+
+<div class="panel mb-4">
+    <h2 class="h6 mb-3">Daily revenue</h2>
+    <div class="bars">
+        @foreach (var d in Model.Last30Days)
+        {
+            var h = (int)Math.Round((double)(d.Revenue / max) * 100);
+            var tip = d.Date.ToString("dd MMM") + ": " + d.Revenue.Pkr() + " (" + d.Orders + " orders)";
+            <div class="bar-col" title="@tip">
+                <div class="bar" style="height:@(h)%"></div>
+                <span>@d.Date.Day</span>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="panel">
+            <h2 class="h6 mb-3">Revenue by category</h2>
+            @foreach (var c in Model.ByCategory)
+            {
+                var w = (int)Math.Round((double)(c.Revenue / maxCat) * 100);
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between small"><span>@c.Name</span><span>@c.Revenue.Pkr()</span></div>
+                    <div class="hbar"><div style="width:@(w)%"></div></div>
+                </div>
+            }
+            @if (!Model.ByCategory.Any()) { <div class="text-muted small">Abhi koi sales nahi.</div> }
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="panel">
+            <h2 class="h6 mb-3">Top selling products</h2>
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Product</th><th>Units</th><th class="text-end">Revenue</th></tr></thead>
+                <tbody>
+                @foreach (var p in Model.TopProducts)
+                {
+                    <tr><td>@p.Name</td><td>@p.Quantity</td><td class="text-end">@p.Revenue.Pkr()</td></tr>
+                }
+                @if (!Model.TopProducts.Any()) { <tr><td colspan="3" class="text-muted">Abhi koi sales nahi.</td></tr> }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

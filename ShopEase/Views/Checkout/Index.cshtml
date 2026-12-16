@@ -1,0 +1,97 @@
+@model CheckoutVm
+@{ ViewData["Title"] = "Checkout"; }
+<h1 class="h3 mb-4">Checkout</h1>
+
+<form asp-action="Index" method="post">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="panel mb-3">
+                <h2 class="h6 mb-3">1. Delivery address</h2>
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                @foreach (var a in Model.Addresses)
+                {
+                    <label class="address-option">
+                        <input type="radio" name="SelectedAddressId" value="@a.Id" checked="@(Model.SelectedAddressId == a.Id)" />
+                        <span>
+                            <strong>@a.FullName</strong> @if (a.IsDefault) { <span class="badge text-bg-secondary">Default</span> }<br />
+                            @a.Street, @a.City<br />
+                            <span class="text-muted small">@a.Phone</span>
+                        </span>
+                    </label>
+                }
+                <label class="address-option">
+                    <input type="radio" name="SelectedAddressId" value="0" checked="@(Model.SelectedAddressId.GetValueOrDefault() == 0)" />
+                    <span><strong>Use a new address</strong></span>
+                </label>
+                <span asp-validation-for="SelectedAddressId" class="text-danger small"></span>
+
+                <div id="newAddress" class="row g-2 mt-1">
+                    <div class="col-md-6">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" class="form-control" />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-8">
+                        <label asp-for="Street" class="form-label"></label>
+                        <input asp-for="Street" class="form-control" />
+                        <span asp-validation-for="Street" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="City" class="form-label"></label>
+                        <input asp-for="City" class="form-control" />
+                        <span asp-validation-for="City" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2 class="h6 mb-2">2. Payment</h2>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" checked disabled id="cod" />
+                    <label class="form-check-label" for="cod"><strong>Cash on Delivery</strong><br /><span class="text-muted small">Order aane par cash de dein. Card ki koi maloomat nahi li jati.</span></label>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="summary-box">
+                <h2 class="h6">Your order</h2>
+                @foreach (var i in Model.Items)
+                {
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>@i.Product.Name &times; @i.Quantity</span>
+                        <span>@((i.Product.Price * i.Quantity).Pkr())</span>
+                    </div>
+                }
+                <hr />
+                <div class="d-flex justify-content-between"><span>Subtotal</span><span>@Model.SubTotal.Pkr()</span></div>
+                <div class="d-flex justify-content-between"><span>Delivery</span><span>@(Model.Shipping == 0 ? "Free" : Model.Shipping.Pkr())</span></div>
+                <hr />
+                <div class="d-flex justify-content-between fw-bold fs-5"><span>Total</span><span>@Model.Total.Pkr()</span></div>
+                <div class="d-grid mt-3"><button class="btn btn-accent btn-lg" type="submit">Place order</button></div>
+                <div class="small text-muted mt-2">Final price server par dobara calculate hoti hai.</div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+<script>
+    // Naya address ka form sirf tab dikhao jab "new address" select ho
+    (function () {
+        var radios = document.querySelectorAll('input[name="SelectedAddressId"]');
+        var box = document.getElementById('newAddress');
+        function sync() {
+            var sel = document.querySelector('input[name="SelectedAddressId"]:checked');
+            box.style.display = (!sel || sel.value === "0") ? "" : "none";
+        }
+        radios.forEach(function (r) { r.addEventListener('change', sync); });
+        sync();
+    })();
+</script>
+}

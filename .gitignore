@@ -1,0 +1,35 @@
+## Visual Studio / .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userprefs
+*.DotSettings.user
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+*.log
+*.dbmdl
+*.mdf
+*.ldf
+TestResults/
+.vscode/
+**/TestResults/
+
+## Secrets / local config
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+.env
+.env.*
+!.env.example
+**/secrets*.json
+
+## Uploaded product images (seed images tracked, uploads ignored)
+ShopEase/wwwroot/images/products/u_*
+
+## OS
+.DS_Store
+Thumbs.db

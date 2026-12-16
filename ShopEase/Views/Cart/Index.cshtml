@@ -1,0 +1,56 @@
+@model CheckoutVm
+@{ ViewData["Title"] = "Your cart"; }
+<h1 class="h3 mb-4">Your cart</h1>
+
+@if (!Model.Items.Any())
+{
+    <div class="empty-state">
+        <i class="bi bi-cart-x"></i>
+        <p>Aap ka cart khali hai.</p>
+        <a class="btn btn-accent" asp-controller="Products" asp-action="Index">Browse products</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="cart-list">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="cart-row">
+                        <img src="@item.Product.ImageOrDefault()" alt="@item.Product.Name" />
+                        <div class="flex-grow-1">
+                            <a class="product-title" asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">@item.Product.Name</a>
+                            <div class="text-muted small">@item.Product.Price.Pkr() each</div>
+                            @if (item.Quantity > item.Product.StockQuantity)
+                            {
+                                <div class="text-danger small">Sirf @item.Product.StockQuantity items stock mein hain.</div>
+                            }
+                        </div>
+                        <form asp-action="Update" method="post" class="d-flex gap-1">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <input class="form-control form-control-sm qty-input" type="number" name="quantity" value="@item.Quantity" min="0" max="@item.Product.StockQuantity" aria-label="Quantity" />
+                            <button class="btn btn-sm btn-outline-secondary" type="submit">Update</button>
+                        </form>
+                        <div class="cart-line fw-semibold">@((item.Product.Price * item.Quantity).Pkr())</div>
+                        <form asp-action="Remove" method="post">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Remove"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="summary-box">
+                <h2 class="h6">Order summary</h2>
+                <div class="d-flex justify-content-between"><span>Subtotal</span><span>@Model.SubTotal.Pkr()</span></div>
+                <div class="d-flex justify-content-between"><span>Delivery</span><span>@(Model.Shipping == 0 ? "Free" : Model.Shipping.Pkr())</span></div>
+                <hr />
+                <div class="d-flex justify-content-between fw-bold fs-5"><span>Total</span><span>@Model.Total.Pkr()</span></div>
+                <div class="small text-muted mb-3">Payment: Cash on Delivery</div>
+                <div class="d-grid"><a class="btn btn-accent btn-lg" asp-controller="Checkout" asp-action="Index">Proceed to checkout</a></div>
+            </div>
+        </div>
+    </div>
+}

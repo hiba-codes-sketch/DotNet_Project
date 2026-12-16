@@ -1,0 +1,61 @@
+@model DashboardVm
+@{ Layout = "_AdminLayout"; ViewData["Title"] = "Dashboard"; }
+<h1 class="h3 mb-4">Dashboard</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><div class="stat"><span>Revenue</span><strong>@Model.TotalRevenue.Pkr()</strong><small>Cancelled orders shamil nahi</small></div></div>
+    <div class="col-6 col-xl-3"><div class="stat"><span>Orders</span><strong>@Model.TotalOrders</strong><small>@Model.PendingOrders pending</small></div></div>
+    <div class="col-6 col-xl-3"><div class="stat"><span>Customers</span><strong>@Model.TotalCustomers</strong><small>registered</small></div></div>
+    <div class="col-6 col-xl-3"><div class="stat"><span>Products</span><strong>@Model.TotalProducts</strong><small>@Model.LowStock.Count low on stock</small></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="panel p-0">
+            <div class="d-flex justify-content-between align-items-center p-3 pb-2">
+                <h2 class="h6 mb-0">Recent orders</h2>
+                <a asp-controller="AdminOrders" asp-action="Index" class="small">All orders</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+                    <tbody>
+                    @foreach (var o in Model.RecentOrders)
+                    {
+                        <tr>
+                            <td><a asp-controller="AdminOrders" asp-action="Details" asp-route-id="@o.Id">@o.OrderNumber</a></td>
+                            <td>@o.User.FullName</td>
+                            <td>@o.Total.Pkr()</td>
+                            <td><span class="badge @o.Status.ToBadgeClass()">@o.Status</span></td>
+                        </tr>
+                    }
+                    @if (!Model.RecentOrders.Any()) { <tr><td colspan="4" class="text-muted text-center py-4">Abhi koi order nahi.</td></tr> }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="panel mb-4">
+            <h2 class="h6">Orders by status</h2>
+            @foreach (var s in Enum.GetValues<OrderStatus>())
+            {
+                var n = Model.StatusCounts.TryGetValue(s, out var v) ? v : 0;
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                    <span class="badge @s.ToBadgeClass()">@s</span><strong>@n</strong>
+                </div>
+            }
+        </div>
+        <div class="panel">
+            <h2 class="h6">Low stock (10 or fewer)</h2>
+            @foreach (var p in Model.LowStock)
+            {
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                    <a asp-controller="AdminProducts" asp-action="Edit" asp-route-id="@p.Id">@p.Name</a>
+                    <span class="@(p.StockQuantity == 0 ? "text-danger fw-bold" : "text-warning-emphasis")">@p.StockQuantity</span>
+                </div>
+            }
+            @if (!Model.LowStock.Any()) { <div class="text-muted small">Sab products ka stock theek hai.</div> }
+        </div>
+    </div>
+</div>

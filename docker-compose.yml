@@ -1,0 +1,38 @@
+# Chalane ka tareeqa:   docker compose up --build
+# Phir browser mein:    http://localhost:8080
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: shopease-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${SHOP_EASE_SA_PASSWORD:?Set SHOP_EASE_SA_PASSWORD before starting Compose}"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+    restart: unless-stopped
+
+  web:
+    build: .
+    container_name: shopease-web
+    depends_on:
+      - db
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=ShopEaseDb;User Id=sa;Password=${SHOP_EASE_SA_PASSWORD:?Set SHOP_EASE_SA_PASSWORD before starting Compose};TrustServerCertificate=True;Encrypt=True;MultipleActiveResultSets=true"
+      Bootstrap__AdminEmail: "${SHOP_EASE_ADMIN_EMAIL:-admin@shopease.com}"
+      Bootstrap__AdminPassword: "${SHOP_EASE_ADMIN_PASSWORD:?Set SHOP_EASE_ADMIN_PASSWORD before starting Compose}"
+      DataProtection__KeysPath: "/app/keys"
+    ports:
+      - "8080:8080"
+    volumes:
+      - product_images:/app/wwwroot/images/products
+      - dp_keys:/app/keys
+    restart: unless-stopped
+
+volumes:
+  sqldata:
+  product_images:
+  dp_keys:

@@ -1,0 +1,116 @@
+@using System.Security.Claims
+@using ShopEase.Services
+@inject ICartService CartService
+@{
+    var cartCount = 0;
+    if (User.Identity?.IsAuthenticated == true && !User.IsInRole("Admin"))
+    {
+        cartCount = await CartService.CountAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    }
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <partial name="_Head" />
+    <title>@ViewData["Title"] - ShopEase</title>
+</head>
+<body class="d-flex flex-column min-vh-100">
+<header class="site-header">
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index"><i class="bi bi-bag-heart-fill"></i> ShopEase</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="nav">
+                <ul class="navbar-nav me-3">
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Products" asp-action="Index">Shop</a></li>
+                </ul>
+                <form class="search-form flex-grow-1 me-lg-3 my-2 my-lg-0" asp-controller="Products" asp-action="Index" method="get">
+                    <div class="input-group">
+                        <input class="form-control" type="search" name="q" placeholder="Search products" aria-label="Search products" />
+                        <button class="btn btn-accent" type="submit" aria-label="Search"><i class="bi bi-search"></i></button>
+                    </div>
+                </form>
+                <ul class="navbar-nav align-items-lg-center gap-lg-1">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        if (!User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link position-relative" asp-controller="Cart" asp-action="Index">
+                                    <i class="bi bi-cart3 fs-5"></i> Cart
+                                    @if (cartCount > 0)
+                                    {
+                                        <span class="badge rounded-pill bg-accent cart-badge">@cartCount</span>
+                                    }
+                                </a>
+                            </li>
+                        }
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle"></i> @User.Identity!.Name
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index"><i class="bi bi-speedometer2"></i> Admin dashboard</a></li>
+                                }
+                                else
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Orders" asp-action="Index"><i class="bi bi-box-seam"></i> My orders</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Addresses" asp-action="Index"><i class="bi bi-geo-alt"></i> My addresses</a></li>
+                                }
+                                <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="bi bi-person"></i> Profile</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form asp-controller="Account" asp-action="Logout" method="post">
+                                        <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Log out</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Log in</a></li>
+                        <li class="nav-item"><a class="btn btn-accent btn-sm ms-lg-1" asp-controller="Account" asp-action="Register">Sign up</a></li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<main class="container py-4 flex-grow-1">
+    <partial name="_Alerts" />
+    @RenderBody()
+</main>
+
+<footer class="site-footer mt-auto">
+    <div class="container py-4">
+        <div class="row g-3">
+            <div class="col-md-5">
+                <div class="fw-bold fs-5"><i class="bi bi-bag-heart-fill"></i> ShopEase</div>
+                <p class="mb-0 small opacity-75">University semester project: ASP.NET Core MVC e-commerce store with Cash on Delivery.</p>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="fw-semibold mb-1">Shop</div>
+                <a class="d-block small" asp-controller="Products" asp-action="Index">All products</a>
+                <a class="d-block small" asp-controller="Orders" asp-action="Index">My orders</a>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="fw-semibold mb-1">Delivery</div>
+                <div class="small opacity-75">Free delivery on orders above Rs. 5,000. Pay in cash when your order arrives.</div>
+            </div>
+        </div>
+        <hr class="opacity-25">
+        <div class="small opacity-75">&copy; @DateTime.Now.Year ShopEase</div>
+    </div>
+</footer>
+
+<partial name="_Scripts" />
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

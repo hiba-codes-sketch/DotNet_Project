@@ -1,0 +1,38 @@
+@model List<Order>
+@{ Layout = "_AdminLayout"; ViewData["Title"] = "Orders"; OrderStatus? current = ViewBag.Status; }
+<h1 class="h3 mb-3">Orders</h1>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5"><input class="form-control" name="q" value="@ViewBag.Q" placeholder="Order number or customer name" /></div>
+    <div class="col-md-4">
+        <select class="form-select" name="status">
+            <option value="">All statuses</option>
+            @foreach (var s in Enum.GetValues<OrderStatus>())
+            {
+                <option value="@s" selected="@(current == s)">@s</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3 d-grid"><button class="btn btn-outline-secondary" type="submit">Filter</button></div>
+</form>
+
+<div class="panel p-0 table-responsive">
+    <table class="table align-middle mb-0">
+        <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var o in Model)
+        {
+            <tr>
+                <td class="fw-semibold">@o.OrderNumber</td>
+                <td>@o.OrderDate.ToLocalTime().ToString("dd MMM yyyy")</td>
+                <td>@o.ShipFullName</td>
+                <td>@o.Items.Sum(i => i.Quantity)</td>
+                <td>@o.Total.Pkr()</td>
+                <td><span class="badge @o.Status.ToBadgeClass()">@o.Status</span></td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@o.Id">Manage</a></td>
+            </tr>
+        }
+        @if (!Model.Any()) { <tr><td colspan="7" class="text-center text-muted py-4">Koi order nahi mila.</td></tr> }
+        </tbody>
+    </table>
+</div>

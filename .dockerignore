@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.git/
+**/node_modules/
+**/TestResults/
+.env
+.env.*
+**/appsettings.*.json
+**/secrets.json
+*.md
+tools/
+.github/

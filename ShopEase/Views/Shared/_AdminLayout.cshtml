@@ -1,0 +1,40 @@
+@{
+    var c = ViewContext.RouteData.Values["controller"]?.ToString();
+    var a = ViewContext.RouteData.Values["action"]?.ToString();
+    string Active(string controller, string? action = null) =>
+        c == controller && (action == null || a == action) ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <partial name="_Head" />
+    <title>@ViewData["Title"] - ShopEase Admin</title>
+</head>
+<body>
+<div class="admin-shell">
+    <aside class="admin-side">
+        <a class="admin-brand" asp-controller="Admin" asp-action="Index"><i class="bi bi-bag-heart-fill"></i> ShopEase <small>Admin</small></a>
+        <nav class="nav flex-column">
+            <a class="nav-link @Active("Admin","Index")" asp-controller="Admin" asp-action="Index"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a class="nav-link @Active("AdminOrders")" asp-controller="AdminOrders" asp-action="Index"><i class="bi bi-receipt"></i> Orders</a>
+            <a class="nav-link @Active("AdminProducts")" asp-controller="AdminProducts" asp-action="Index"><i class="bi bi-box-seam"></i> Products &amp; stock</a>
+            <a class="nav-link @Active("AdminCategories")" asp-controller="AdminCategories" asp-action="Index"><i class="bi bi-tags"></i> Categories</a>
+            <a class="nav-link @Active("Admin","Customers")" asp-controller="Admin" asp-action="Customers"><i class="bi bi-people"></i> Customers</a>
+            <a class="nav-link @Active("Admin","Reports")" asp-controller="Admin" asp-action="Reports"><i class="bi bi-graph-up"></i> Reports</a>
+        </nav>
+        <div class="admin-side-foot">
+            <a class="nav-link" asp-controller="Home" asp-action="Index"><i class="bi bi-shop"></i> View store</a>
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <button class="nav-link btn btn-link text-start w-100" type="submit"><i class="bi bi-box-arrow-right"></i> Log out</button>
+            </form>
+        </div>
+    </aside>
+    <section class="admin-main">
+        <partial name="_Alerts" />
+        @RenderBody()
+    </section>
+</div>
+<partial name="_Scripts" />
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

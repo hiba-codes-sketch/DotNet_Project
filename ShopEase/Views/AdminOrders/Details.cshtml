@@ -1,0 +1,62 @@
+@model Order
+@{
+    Layout = "_AdminLayout"; ViewData["Title"] = Model.OrderNumber;
+    var finished = Model.Status == OrderStatus.Delivered || Model.Status == OrderStatus.Cancelled;
+}
+<a asp-action="Index" class="small">&larr; All orders</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">@Model.OrderNumber</h1>
+        <div class="text-muted small">@Model.OrderDate.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt") &middot; @Model.User.Email</div>
+    </div>
+    <span class="badge fs-6 @Model.Status.ToBadgeClass()">@Model.Status</span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="panel p-0 table-responsive mb-3">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th class="text-end">Total</th></tr></thead>
+                <tbody>
+                @foreach (var i in Model.Items)
+                {
+                    <tr><td>@i.ProductName</td><td>@i.UnitPrice.Pkr()</td><td>@i.Quantity</td><td class="text-end">@i.LineTotal.Pkr()</td></tr>
+                }
+                </tbody>
+                <tfoot>
+                    <tr><td colspan="3" class="text-end">Subtotal</td><td class="text-end">@Model.SubTotal.Pkr()</td></tr>
+                    <tr><td colspan="3" class="text-end">Delivery</td><td class="text-end">@Model.ShippingFee.Pkr()</td></tr>
+                    <tr class="fw-bold"><td colspan="3" class="text-end">Total</td><td class="text-end">@Model.Total.Pkr()</td></tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="panel mb-3">
+            <h2 class="h6">Ship to</h2>
+            @Model.ShipFullName<br />@Model.ShipStreet, @Model.ShipCity<br /><span class="text-muted small">@Model.ShipPhone</span>
+            <hr />
+            <div class="small">Payment: Cash on Delivery &middot; <strong>@Model.Payment?.Status</strong></div>
+        </div>
+        <div class="panel">
+            <h2 class="h6">Update status</h2>
+            @if (finished)
+            {
+                <div class="text-muted small">@Model.Status order ka status ab change nahi ho sakta.</div>
+            }
+            else
+            {
+                <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post">
+                    <select name="status" class="form-select mb-2">
+                        @foreach (var s in Enum.GetValues<OrderStatus>().Where(s => s > Model.Status))
+                        {
+                            <option value="@s">@s</option>
+                        }
+                    </select>
+                    <button class="btn btn-accent w-100" type="submit">Update</button>
+                    <div class="form-text">Cancel karne par stock wapas inventory mein chala jata hai.</div>
+                </form>
+            }
+        </div>
+    </div>
+</div>

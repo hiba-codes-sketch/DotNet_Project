@@ -1,0 +1,49 @@
+@model Product
+@{
+    var rating = Model.Reviews.Count > 0 ? Model.Reviews.Average(r => r.Rating) : 0;
+}
+<div class="card product-card h-100">
+    <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id" class="product-img-wrap">
+        <img src="@Model.ImageOrDefault()" alt="@Model.Name" loading="lazy" />
+        @if (Model.StockQuantity == 0)
+        {
+            <span class="badge text-bg-dark stock-flag">Out of stock</span>
+        }
+        else if (Model.StockQuantity <= 5)
+        {
+            <span class="badge text-bg-warning stock-flag">Only @Model.StockQuantity left</span>
+        }
+    </a>
+    <div class="card-body d-flex flex-column">
+        @if (Model.Category != null)
+        {
+            <div class="small text-muted">@Model.Category.Name</div>
+        }
+        <a class="product-title" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a>
+        <div class="rating small mb-2">
+            @for (var i = 1; i <= 5; i++)
+            {
+                <i class="bi @(rating >= i ? "bi-star-fill" : rating >= i - 0.5 ? "bi-star-half" : "bi-star")"></i>
+            }
+            <span class="text-muted">(@Model.Reviews.Count)</span>
+        </div>
+        <div class="mt-auto d-flex justify-content-between align-items-center">
+            <span class="price">@Model.Price.Pkr()</span>
+            @if (Model.StockQuantity > 0)
+            {
+                if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-controller="Cart" asp-action="Add" method="post">
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                        <button class="btn btn-sm btn-accent" type="submit" title="Add to cart"><i class="bi bi-cart-plus"></i></button>
+                    </form>
+                }
+                else
+                {
+                    <a class="btn btn-sm btn-accent" asp-controller="Account" asp-action="Login" title="Log in to buy"><i class="bi bi-cart-plus"></i></a>
+                }
+            }
+        </div>
+    </div>
+</div>

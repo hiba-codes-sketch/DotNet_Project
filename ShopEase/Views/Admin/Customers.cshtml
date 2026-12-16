@@ -1,0 +1,28 @@
+@model List<CustomerRowVm>
+@{ Layout = "_AdminLayout"; ViewData["Title"] = "Customers"; }
+<h1 class="h3 mb-4">Customers <span class="text-muted fs-6">(@Model.Count)</span></h1>
+<div class="panel p-0 table-responsive">
+    <table class="table align-middle mb-0">
+        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Orders</th><th>Spent</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td class="fw-semibold">@c.FullName</td>
+                <td>@c.Email</td>
+                <td>@c.Phone</td>
+                <td>@c.Joined.ToLocalTime().ToString("dd MMM yyyy")</td>
+                <td>@c.Orders</td>
+                <td>@c.Spent.Pkr()</td>
+                <td>@if (c.IsLocked) { <span class="badge text-bg-danger">Blocked</span> } else { <span class="badge text-bg-success">Active</span> }</td>
+                <td class="text-end">
+                    <form asp-action="ToggleCustomer" asp-route-id="@c.Id" method="post">
+                        <button class="btn btn-sm @(c.IsLocked ? "btn-outline-success" : "btn-outline-danger")" type="submit">@(c.IsLocked ? "Unblock" : "Block")</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        @if (!Model.Any()) { <tr><td colspan="8" class="text-center text-muted py-4">Koi customer nahi.</td></tr> }
+        </tbody>
+    </table>
+</div>

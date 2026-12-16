@@ -1,0 +1,60 @@
+@model HomeVm
+@{ ViewData["Title"] = "Home"; }
+
+<section class="hero mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <h1 class="hero-title">Everyday things,<br />delivered to your door.</h1>
+            <p class="lead">Electronics, fashion, home and fitness essentials. Order online, pay in cash when it arrives.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-accent btn-lg" asp-controller="Products" asp-action="Index">Start shopping</a>
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="Register">Create an account</a>
+                }
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="hero-collage">
+                @foreach (var p in Model.Latest.Take(3))
+                {
+                    <a asp-controller="Products" asp-action="Details" asp-route-id="@p.Id"><img src="@p.ImageOrDefault()" alt="@p.Name" /></a>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <h2 class="section-title">Shop by category</h2>
+    <div class="row g-3">
+        @foreach (var c in Model.Categories)
+        {
+            <div class="col-6 col-md-3">
+                <a class="category-tile" asp-controller="Products" asp-action="Index" asp-route-categoryId="@c.Id">
+                    <span class="fw-semibold">@c.Name</span>
+                    <span class="small text-muted">@c.Description</span>
+                </a>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="mb-4">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <h2 class="section-title mb-0">New arrivals</h2>
+        <a asp-controller="Products" asp-action="Index">View all</a>
+    </div>
+    <div class="row g-3">
+        @foreach (var p in Model.Latest)
+        {
+            <div class="col-6 col-md-4 col-lg-3"><partial name="_ProductCard" model="p" /></div>
+        }
+    </div>
+</section>
+
+<section class="perks row g-3 mt-4">
+    <div class="col-md-4"><i class="bi bi-cash-coin"></i><div><strong>Cash on Delivery</strong><div class="small text-muted">Pay when you receive your order.</div></div></div>
+    <div class="col-md-4"><i class="bi bi-truck"></i><div><strong>Free delivery over Rs. 5,000</strong><div class="small text-muted">Flat Rs. 200 below that.</div></div></div>
+    <div class="col-md-4"><i class="bi bi-arrow-repeat"></i><div><strong>Cancel before it ships</strong><div class="small text-muted">Pending orders can be cancelled anytime.</div></div></div>
+</section>
